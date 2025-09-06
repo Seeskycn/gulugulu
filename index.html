@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咕噜咕噜动动日记</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+     <!-- 粉嫩主题样式 -->
+     <style id="pinkTheme" disabled>
+         body {
+             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%) !important;
+         }
+         
+         .container {
+             background: linear-gradient(135deg, #fff5f5 0%, #ffeef8 100%) !important;
+             box-shadow: 0 20px 40px rgba(255, 154, 158, 0.15) !important;
+         }
+         
+         h1 {
+             color: #d63384 !important;
+         }
+         
+         .timer-display {
+             color: #ff6b9d !important;
+             text-shadow: 0 2px 4px rgba(255, 107, 157, 0.2) !important;
+         }
+         
+         .movement-count {
+             color: #ff8e8e !important;
+             text-shadow: 0 2px 4px rgba(255, 142, 142, 0.2) !important;
+         }
+         
+         #validMovementCount {
+             color: #ff85a2 !important;
+         }
+         
+         button {
+             background: linear-gradient(45deg, #ff9a9e, #fad0c4) !important;
+             box-shadow: 0 4px 15px rgba(255, 154, 158, 0.3) !important;
+         }
+         
+         button:hover {
+             box-shadow: 0 6px 20px rgba(255, 154, 158, 0.4) !important;
+         }
+         
+         .movement-button {
+             background: linear-gradient(45deg, #ff85a2, #ffb3ba) !important;
+             box-shadow: 0 4px 15px rgba(255, 133, 162, 0.3) !important;
+         }
+         
+         .movement-button:hover {
+             box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+         }
+         
+         /* 按钮禁用状态样式 */
+         button:disabled {
+             background: linear-gradient(45deg, #bdc3c7, #95a5a6) !important;
+             cursor: not-allowed !important;
+             transform: none !important;
+             box-shadow: 0 2px 8px rgba(189, 195, 199, 0.3) !important;
+             opacity: 0.6;
+         }
+         
+         .movement-button:disabled {
+             background: linear-gradient(45deg, #ddd, #bbb) !important;
+             cursor: not-allowed !important;
+             transform: none !important;
+             box-shadow: 0 2px 8px rgba(221, 221, 221, 0.3) !important;
+             opacity: 0.6;
+         }
+         
+         .status {
+             text-align: center;
+             margin-bottom: 20px;
+             font-size: 1.2em;
+             color: #666;
+         }
+         
+         /* 优化历史记录布局，让数据充满全屏 */
+          .history-section {
+              margin-top: 30px;
+              padding-top: 30px;
+              border-top: 2px solid #eee;
+              width: 100%;
+              max-width: 100%;
+          }
+          
+          .history-list {
+              max-height: 400px;
+              overflow-y: auto;
+              margin-bottom: 20px;
+              width: 100%;
+          }
+          
+          .history-item {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f2ff 100%);
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+          
+          /* 粉嫩主题下的历史记录优化 */
+         .pink-theme .history-item {
+             background: linear-gradient(135deg, #fff0f5 0%, #ffe4e6 100%) !important;
+             border-left: 4px solid #ff9a9e !important;
+         }
+          
+          /* 图表容器优化 */
+          [style*="background: white"] {
+              background: white;
+              border-radius: 15px;
+              padding: 20px;
+              margin-bottom: 20px;
+              box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+              width: 100%;
+              box-sizing: border-box;
+          }
+          
+          /* 确保容器宽度100% */
+         .container {
+             max-width: 1200px;
+             width: 100%;
+             margin: 0 auto;
+         }
+         .history-date {
+             color: #666;
+             font-size: 0.9em;
+         }
+
+         .history-count {
+             font-weight: bold;
+             color: #667eea;
+         }
+
+         .export-button {
+             background: linear-gradient(45deg, #2ecc71, #27ae60);
+             box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+         }
+
+         .export-button:hover {
+             box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+         }
+
+         .warning {
+             color: #e74c3c;
+             font-weight: bold;
+         }
+
+         .success {
+             color: #27ae60;
+             font-weight: bold;
+         }
+
+         /* 历史记录头部样式 - 粉嫩主题 */
+         .history-header {
+             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%) !important;
+             color: white !important;
+             padding: 12px 15px !important;
+             font-weight: bold !important;
+         }
+
+         .history-content {
+             padding: 15px !important;
+             background: linear-gradient(135deg, #fff5f5 0%, #ffeef8 100%) !important;
+         }
+
+         .history-label {
+             color: #ff6b81 !important;
+         }
+
+         .history-value {
+             color: #ff4757 !important;
+             font-weight: bold !important;
+         }
+
+         .table-header {
+             background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%) !important;
+         }
+
+         .history-table {
+             width: 100% !important;
+             border-collapse: collapse !important;
+             margin-top: 10px !important;
+         }
+
+         .history-table th {
+             padding: 8px !important;
+             font-size: 0.85em !important;
+             color: white !important;
+             border-bottom: 1px solid #ffb3ba !important;
+         }
+
+         .history-table th:nth-child(1) { text-align: left !important; }
+         .history-table th:nth-child(n+2) { text-align: center !important; }
+
+         .table-row {
+             border-bottom: 1px solid #ffe8ec !important;
+         }
+
+         .table-cell {
+             padding: 8px !important;
+             font-size: 0.8em !important;
+             color: #ff6b81 !important;
+             text-align: center !important;
+         }
+
+         .table-cell-time {
+             padding: 8px !important;
+             font-size: 0.8em !important;
+             color: #ff6b81 !important;
+             text-align: left !important;
+         }
+
+         .table-cell-valid {
+             padding: 8px !important;
+             font-size: 0.8em !important;
+             color: #ff4757 !important;
+             font-weight: bold !important;
+             text-align: center !important;
+         }
+
+         /* 按天统计区域样式 - 粉嫩主题 */
+        .pink-theme {
+            --accent-color: #ff4757;
+            --text-secondary: #ff8a9b;
+            --text-muted: #ff6b81;
+        }
+        
+        .pink-theme .history-subtitle {
+            font-size: 0.8em !important;
+            color: var(--text-secondary) !important;
+        }
+
+        .pink-theme .history-stats {
+            text-align: right !important;
+        }
+
+        .pink-theme .history-valid {
+            font-size: 0.9em !important;
+            color: var(--accent-color) !important;
+            font-weight: bold !important;
+        }
+
+        .pink-theme .history-avg {
+            font-size: 0.8em !important;
+            color: var(--text-muted) !important;
+            margin-top: 2px !important;
+        }
+
+         @media (max-width: 600px) {
+             .container {
+                 padding: 20px;
+             }
+             
+             h1 {
+                 font-size: 2em;
+             }
+             
+             .timer-display {
+                 font-size: 3em;
+             }
+             
+             .movement-count {
+                 font-size: 2.5em;
+             }
+             
+             button {
+                 padding: 12px 20px;
+                 font-size: 1em;
+                 margin: 5px;
+             }
+         }
+     </style>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 修复普通模式样式 - 移除!important标记，让粉嫩主题只在特定主题下生效 */
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 420px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .timer-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .movement-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .movement-count {
+            font-size: 3em;
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .movement-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            font-size: 1.3em;
+            padding: 20px 40px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .movement-button:hover {
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        /* 普通模式下按钮禁用状态 */
+        button:disabled {
+            background: linear-gradient(45deg, #bdc3c7, #95a5a6) !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: 0 2px 8px rgba(189, 195, 199, 0.3) !important;
+            opacity: 0.6;
+        }
+        
+        .movement-button:disabled {
+            background: linear-gradient(45deg, #bdc3c7, #95a5a6) !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: 0 2px 8px rgba(189, 195, 199, 0.3) !important;
+            opacity: 0.6;
+        }
+
+        /* 优化历史记录布局，让数据充满全屏 */
+         .history-section {
+             margin-top: 30px;
+             padding-top: 30px;
+             border-top: 2px solid #eee;
+             width: 100%;
+             max-width: 100%;
+         }
+         
+         .history-list {
+             max-height: 400px;
+             overflow-y: auto;
+             margin-bottom: 20px;
+             width: 100%;
+         }
+         
+         .history-item {
+             background: #f8f9fa;
+             padding: 15px;
+             margin-bottom: 10px;
+             border-radius: 10px;
+             width: 100%;
+             box-sizing: border-box;
+         }
+         
+         /* 粉嫩主题下的历史记录优化 */
+         .history-item {
+             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+             border-left: 4px solid #ff9a9e !important;
+             width: 100% !important;
+             box-sizing: border-box !important;
+         }
+         
+         /* 图表容器优化 */
+         [style*="background: white"] {
+             background: white;
+             border-radius: 15px;
+             padding: 20px;
+             margin-bottom: 20px;
+             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+             width: 100%;
+             box-sizing: border-box;
+         }
+         
+         /* 确保容器宽度100% */
+         .container {
+             max-width: 1200px;
+             width: 100%;
+             margin: 0 auto;
+         }
+        .history-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .history-count {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .export-button {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .export-button:hover {
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+
+        .warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* 历史记录头部样式 - 默认主题 */
+        .history-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .table-row {
+            border-bottom: 1px solid #e0e6ff;
+        }
+
+        .table-cell-time,
+         .table-cell,
+         .table-cell-valid {
+             padding: 8px;
+             font-size: 0.8em;
+             color: #667eea;
+         }
+
+        .table-cell-valid {
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        /* 按天统计区域样式 - 默认主题 */
+        :root {
+            --accent-color: #27ae60;
+            --text-secondary: #999;
+            --text-muted: #666;
+        }
+        
+        .history-subtitle {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+
+        .history-stats {
+            text-align: right;
+        }
+
+        .history-valid {
+            font-size: 0.9em;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .history-avg {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .timer-display {
+                font-size: 3em;
+            }
+            
+            .movement-count {
+                font-size: 2.5em;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1em;
+                margin: 5px;
+            }
+        }
+    </style>
+    <style>
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-10px); }
+            10% { opacity: 1; transform: translateY(0); }
+            90% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 风格切换按钮 -->
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000;">
+        <button onclick="toggleTheme()" style="background: linear-gradient(45deg, #ff9a9e, #fecfef); color: #fff; border: none; padding: 10px 20px; border-radius: 20px; font-size: 0.9em; cursor: pointer; box-shadow: 0 2px 10px rgba(255, 154, 158, 0.3);">
+            🎨 切换风格
+        </button>
+    </div>
+    
+    <div class="container">
+        <h1>🍼 咕噜咕噜动动日记</h1>
+        
+        <div class="timer-section">
+            <div class="timer-display" id="timer">60:00</div>
+            <div class="timer-controls">
+                <button id="startBtn" onclick="startTimer()">开始记录</button>
+                <button id="pauseBtn" onclick="pauseTimer()" disabled>暂停</button>
+                <button id="stopBtn" onclick="stopTimer()" disabled>停止记录</button>
+                <button id="resetBtn" onclick="resetTimer()">重置</button>
+            </div>
+            <div class="status" id="status">准备开始记录胎动</div>
+        </div>
+
+        <div class="movement-section">
+            <div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 1.2em; color: #666; margin-bottom: 5px;">总胎动数</div>
+                    <div class="movement-count" id="movementCount">0</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 1.2em; color: #666; margin-bottom: 5px;">有效胎动数</div>
+                    <div class="movement-count" id="validMovementCount" style="color: #27ae60;">0</div>
+                </div>
+            </div>
+            <button class="movement-button" id="movementBtn" onclick="recordMovement()" disabled>
+                记录胎动 👶
+            </button>
+            <div class="status" id="lastMovement">上次记录: 无</div>
+        </div>
+
+        <div class="history-section">
+            <h2 class="history-title">📊 历史记录</h2>
+            <div class="history-list" id="historyList">
+                <div style="text-align: center; color: #999; padding: 20px;">
+                    暂无记录
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <div style="text-align: center;">
+                     <div style="text-align: center;">
+                         <button class="export-button" onclick="exportToCSV()">导出CSV 📁</button>
+                         <button class="export-button" onclick="importFromCSV()" style="background: linear-gradient(45deg, #f39c12, #e67e22); margin-left: 10px;">导入CSV 📥</button>
+                     </div>
+                 </div>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2 class="history-title">📅 按天统计</h2>
+            
+            <!-- 折线图区域 -->
+            <div style="background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h3 style="text-align: center; color: #333; margin-bottom: 20px; font-size: 1.3em;">📈 胎动趋势图</h3>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="movementChart"></canvas>
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="export-button" onclick="exportChartAsImage()" style="margin-right: 10px;">导出图表 📊</button>
+                    <button class="export-button" onclick="toggleChartType()" style="margin-right: 10px;">切换图表类型 🔄</button>
+                    <button class="export-button" onclick="refreshChart()" style="background: linear-gradient(45deg, #3498db, #2980b9);">刷新图表 🔄</button>
+                </div>
+            </div>
+            
+            <!-- 统计数据列表 -->
+            <div class="history-list" id="dailyStatsList">
+                <div style="text-align: center; color: #999; padding: 20px;">
+                    暂无统计数据
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <button class="export-button" onclick="exportDailyStatsToCSV()">导出按天统计CSV 📁</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timer = null;
+        let timeLeft = 60 * 60; // 60分钟，以秒为单位
+        let movementCount = 0;
+        let validMovementCount = 0;
+        let lastMovementTime = null;
+        let isRecording = false;
+        let isPaused = false; // 新增：暂停状态
+        let sessionStartTime = null;
+        let movementTimes = []; // 存储所有胎动时间，用于计算有效胎动
+        let movementChart = null; // Chart.js图表实例
+        let currentChartType = 'line'; // 当前图表类型
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+            loadDailyStats();
+            updateDisplay();
+            initializeChart();
+        });
+
+        function startTimer() {
+            if (timer) return;
+            
+            isRecording = true;
+            isPaused = false; // 确保不是暂停状态
+            sessionStartTime = Date.now();
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('movementBtn').disabled = false;
+            document.getElementById('status').textContent = '正在记录胎动...';
+            document.getElementById('status').className = 'status success';
+            
+            // 自动生成一次胎动记录
+            recordMovement();
+            
+            timer = setInterval(function() {
+                timeLeft--;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    alert('记录时间结束！数据已自动保存。');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (!isRecording || isPaused) return;
+            
+            isPaused = true;
+            
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            document.getElementById('pauseBtn').textContent = '继续';
+            document.getElementById('pauseBtn').onclick = resumeTimer;
+            document.getElementById('status').textContent = '记录已暂停';
+            document.getElementById('status').className = 'status warning';
+            
+            // 禁用胎动记录按钮
+            document.getElementById('movementBtn').disabled = true;
+        }
+
+        function resumeTimer() {
+            if (!isRecording || !isPaused) return;
+            
+            isPaused = false;
+            
+            document.getElementById('pauseBtn').textContent = '暂停';
+            document.getElementById('pauseBtn').onclick = pauseTimer;
+            document.getElementById('status').textContent = '正在记录胎动...';
+            document.getElementById('status').className = 'status success';
+            
+            // 重新启用胎动记录按钮
+            document.getElementById('movementBtn').disabled = false;
+            
+            // 继续计时
+            timer = setInterval(function() {
+                timeLeft--;
+                updateDisplay();
+                
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    alert('记录时间结束！数据已自动保存。');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            isRecording = false;
+            isPaused = false; // 重置暂停状态
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = '暂停'; // 重置按钮文本
+            document.getElementById('pauseBtn').onclick = pauseTimer; // 重置按钮事件
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('movementBtn').disabled = true;
+            document.getElementById('status').textContent = '记录已停止';
+            document.getElementById('status').className = 'status warning';
+            
+            // 保存记录
+            if (movementCount > 0) {
+                saveRecord();
+                console.log('记录已保存：', movementCount, '次胎动，', validMovementCount, '次有效胎动');
+            }
+        }
+
+        function resetTimer() {
+            // 停止计时器但不保存数据
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+            
+            // 重置所有变量
+            isRecording = false;
+            isPaused = false; // 重置暂停状态
+            timeLeft = 60 * 60;
+            movementCount = 0;
+            validMovementCount = 0;
+            lastMovementTime = null;
+            sessionStartTime = null;
+            movementTimes = [];
+            
+            // 更新界面状态
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = '暂停'; // 重置按钮文本
+            document.getElementById('pauseBtn').onclick = pauseTimer; // 重置按钮事件
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('movementBtn').disabled = true;
+            document.getElementById('status').textContent = '准备开始记录胎动';
+            document.getElementById('status').className = 'status';
+            document.getElementById('lastMovement').textContent = '上次记录: 无';
+            
+            updateDisplay();
+        }
+
+        function recordMovement() {
+            if (!isRecording || isPaused) return; // 暂停时不能记录胎动
+            
+            const now = Date.now();
+            
+            // 记录胎动时间
+            movementTimes.push(now);
+            movementCount++;
+            lastMovementTime = now;
+            
+            // 计算有效胎动数（间隔5分钟以上的胎动算作一次有效胎动）
+            validMovementCount = calculateValidMovements();
+            
+            const timeStr = new Date(now).toLocaleString('zh-CN');
+            document.getElementById('lastMovement').textContent = `上次记录: ${timeStr}`;
+            
+            updateDisplay();
+        }
+
+        function calculateValidMovements() {
+            if (movementTimes.length === 0) return 0;
+            
+            let validCount = 1; // 第一个胎动总是有效的
+            let lastValidTime = movementTimes[0];
+            
+            for (let i = 1; i < movementTimes.length; i++) {
+                const timeDiff = movementTimes[i] - lastValidTime;
+                // 如果间隔超过5分钟（300000毫秒），则算作一次新的有效胎动
+                if (timeDiff >= 300000) {
+                    validCount++;
+                    lastValidTime = movementTimes[i];
+                }
+            }
+            
+            return validCount;
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('movementCount').textContent = movementCount;
+            document.getElementById('validMovementCount').textContent = validMovementCount;
+        }
+
+        // 删除testLocalStorage和clearAllData函数定义
+        // 仅保留saveRecord函数
+        
+        function saveRecord() {
+            if (movementCount === 0) {
+                console.log('saveRecord: 没有胎动数据，不保存');
+                return;
+            }
+            
+            const record = {
+                timestamp: sessionStartTime,
+                count: movementCount,
+                validCount: validMovementCount,
+                duration: (60 * 60 - timeLeft) / 60, // 实际记录时长（分钟）
+                date: new Date(sessionStartTime).toLocaleString('zh-CN')
+            };
+            
+            try {
+                let records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+                console.log('saveRecord: 当前存储的记录数量', records.length);
+                
+                records.push(record);
+                localStorage.setItem('fetalMovementRecords', JSON.stringify(records));
+                
+                console.log('saveRecord: 新记录已保存', record);
+                console.log('saveRecord: 总记录数量', records.length);
+                
+                // 验证保存是否成功
+                const savedRecords = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+                console.log('saveRecord: 验证保存结果', savedRecords.length, savedRecords[savedRecords.length - 1]);
+                
+                loadHistory();
+                loadDailyStats();
+                updateChart();
+                
+                return true;
+            } catch (error) {
+                console.error('saveRecord: 保存失败', error);
+                alert('数据保存失败：' + error.message);
+                return false;
+            }
+        }
+
+        function initializeChart() {
+            // 检查Chart.js是否加载
+            if (typeof Chart === 'undefined') {
+                console.error('Chart.js库未加载');
+                alert('图表库加载失败，请刷新页面重试');
+                return;
+            }
+            
+            const canvas = document.getElementById('movementChart');
+            if (!canvas) {
+                console.error('找不到图表画布元素');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.error('无法获取画布上下文');
+                return;
+            }
+            
+            try {
+                movementChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '总胎动次数',
+                            data: [],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '有效胎动次数',
+                            data: [],
+                            borderColor: '#27ae60',
+                            backgroundColor: 'rgba(39, 174, 96, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '胎动趋势分析',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        },
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                title: function(context) {
+                                    return '日期: ' + context[0].label;
+                                },
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y + '次';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: '日期'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: '胎动次数'
+                            },
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+            
+            console.log('图表初始化成功');
+        } catch (error) {
+            console.error('图表初始化失败:', error);
+            alert('图表初始化失败: ' + error.message);
+        }
+        }
+
+        function updateChart() {
+            if (!movementChart) {
+                console.log('图表未初始化，跳过更新');
+                return;
+            }
+            
+            const records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            console.log('更新图表，记录数量:', records.length);
+            
+            if (records.length === 0) {
+                console.log('无记录数据，清空图表');
+                movementChart.data.labels = [];
+                movementChart.data.datasets[0].data = [];
+                movementChart.data.datasets[1].data = [];
+                movementChart.update();
+                return;
+            }
+            
+            // 按天分组统计
+            const dailyStats = {};
+            records.forEach(record => {
+                const date = new Date(record.timestamp);
+                const dateKey = date.toLocaleDateString('zh-CN');
+                
+                if (!dailyStats[dateKey]) {
+                    dailyStats[dateKey] = {
+                        date: dateKey,
+                        totalMovements: 0,
+                        totalValidMovements: 0
+                    };
+                }
+                
+                dailyStats[dateKey].totalMovements += record.count;
+                dailyStats[dateKey].totalValidMovements += record.validCount || 0;
+            });
+            
+            // 转换为数组并按日期排序
+            const dailyStatsArray = Object.values(dailyStats).sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            // 更新图表数据
+            movementChart.data.labels = dailyStatsArray.map(stat => stat.date);
+            movementChart.data.datasets[0].data = dailyStatsArray.map(stat => stat.totalMovements);
+            movementChart.data.datasets[1].data = dailyStatsArray.map(stat => stat.totalValidMovements);
+            
+            console.log('图表数据更新完成，标签数量:', movementChart.data.labels.length);
+            console.log('总胎动数据:', movementChart.data.datasets[0].data);
+            console.log('有效胎动数据:', movementChart.data.datasets[1].data);
+            
+            movementChart.update();
+            console.log('图表更新完成');
+        }
+
+        function refreshChart() {
+            console.log('手动刷新图表');
+            if (!movementChart) {
+                console.log('图表未初始化，重新初始化');
+                initializeChart();
+            }
+            updateChart();
+        }
+
+        function toggleChartType() {
+            if (!movementChart) return;
+            
+            currentChartType = currentChartType === 'line' ? 'bar' : 'line';
+            movementChart.config.type = currentChartType;
+            movementChart.update();
+        }
+
+        function exportChartAsImage() {
+            if (!movementChart) {
+                alert('暂无图表可导出');
+                return;
+            }
+            
+            const url = movementChart.toBase64Image();
+            const link = document.createElement('a');
+            link.download = `胎动趋势图_${new Date().toISOString().split('T')[0]}.png`;
+            link.href = url;
+            link.click();
+            
+            alert('图表已导出为PNG图片！');
+        }
+
+       
+
+        function loadHistory() {
+            const records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            const historyList = document.getElementById('historyList');
+            
+            if (records.length === 0) {
+                historyList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无历史记录</div>';
+                return;
+            }
+
+            // 按日期分组
+            const recordsByDate = {};
+            records.forEach(record => {
+                const date = new Date(record.timestamp);
+                const dateKey = date.toLocaleDateString('zh-CN');
+                if (!recordsByDate[dateKey]) {
+                    recordsByDate[dateKey] = [];
+                }
+                recordsByDate[dateKey].push(record);
+            });
+
+            // 按日期倒序排序
+            const sortedDates = Object.keys(recordsByDate).sort((a, b) => new Date(b) - new Date(a));
+
+            let html = '';
+            sortedDates.forEach(date => {
+                const dayRecords = recordsByDate[date];
+                
+                // 计算该日期的统计数据
+                const totalMovements = dayRecords.reduce((sum, record) => sum + record.count, 0);
+                const totalValidMovements = dayRecords.reduce((sum, record) => sum + (record.validCount || 0), 0);
+                const sessionCount = dayRecords.length;
+                const totalDuration = dayRecords.reduce((sum, record) => sum + record.duration, 0);
+
+                html += `
+                    <div style="margin-bottom: 20px; border: 1px solid #ffb3ba; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(255, 154, 158, 0.2);">
+                        <div class="history-header">
+                            ${date} 记录数据
+                        </div>
+                        <div class="history-content">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9em;">
+                                <div>
+                                    <span class="history-label">记录次数：</span>
+                                    <span class="history-value">${sessionCount}次</span>
+                                </div>
+                                <div>
+                                    <span class="history-label">总时长：</span>
+                                    <span class="history-value">${Math.round(totalDuration)}分钟</span>
+                                </div>
+                                <div>
+                                    <span class="history-label">总胎动：</span>
+                                    <span class="history-value">${totalMovements}次</span>
+                                </div>
+                                <div>
+                                    <span class="history-label">有效胎动：</span>
+                                    <span class="history-value">${totalValidMovements}次</span>
+                                </div>
+                            </div>
+                            
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <thead>
+                                    <tr class="table-header">
+                                        <th style="padding: 8px; text-align: left; border-bottom: 1px solid #ffb3ba; font-size: 0.85em; color: white;">时间</th>
+                                        <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ffb3ba; font-size: 0.85em; color: white;">总胎动</th>
+                                        <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ffb3ba; font-size: 0.85em; color: white;">有效胎动</th>
+                                        <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ffb3ba; font-size: 0.85em; color: white;">时长</th>
+                                        <th style="padding: 8px; text-align: center; border-bottom: 1px solid #ffb3ba; font-size: 0.85em; color: white;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${dayRecords.map(record => `
+                                        <tr class="table-row">
+                                            <td class="table-cell-time">${new Date(record.timestamp).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</td>
+                                            <td class="table-cell">${record.count}</td>
+                                            <td class="table-cell-valid">${record.validCount || 0}</td>
+                                            <td class="table-cell">${Math.round(record.duration)}分钟</td>
+                                            <td class="table-cell">
+                                                <button onclick="confirmDelete(${record.timestamp}, this)" style="background: #ff4757; color: white; border: none; padding: 2px 6px; border-radius: 3px; font-size: 0.8em; cursor: pointer;">删除</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            historyList.innerHTML = html;
+        }
+
+        function loadDailyStats() {
+            const records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            const dailyStatsList = document.getElementById('dailyStatsList');
+            
+            if (records.length === 0) {
+                dailyStatsList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无统计数据</div>';
+                return;
+            }
+            
+            // 按天分组统计
+            const dailyStats = {};
+            records.forEach(record => {
+                const date = new Date(record.timestamp);
+                const dateKey = date.toLocaleDateString('zh-CN');
+                
+                if (!dailyStats[dateKey]) {
+                    dailyStats[dateKey] = {
+                        date: dateKey,
+                        totalMovements: 0,
+                        totalValidMovements: 0,
+                        sessionCount: 0,
+                        totalDuration: 0
+                    };
+                }
+                
+                dailyStats[dateKey].totalMovements += record.count;
+                dailyStats[dateKey].totalValidMovements += record.validCount || 0;
+                dailyStats[dateKey].sessionCount += 1;
+                dailyStats[dateKey].totalDuration += record.duration;
+            });
+            
+            // 转换为数组并按日期排序
+            const dailyStatsArray = Object.values(dailyStats).sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            dailyStatsList.innerHTML = dailyStatsArray.map(stat => `
+                <div class="history-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 15px;">
+                    <div style="font-weight: bold; color: var(--accent-color, #27ae60);">${stat.date}</div>
+                    <div style="font-size: 0.9em; color: var(--text-secondary, #999);">
+                        ${stat.sessionCount}次记录 · ${Math.round(stat.totalDuration)}分钟 · 
+                        总胎动${stat.totalMovements}次 · 有效${stat.totalValidMovements}次 · 
+                        平均${(stat.totalValidMovements / stat.sessionCount).toFixed(1)}次/次
+                    </div>
+                </div>
+            `).join('');
+            
+            // 更新图表
+            updateChart();
+        }
+
+        function exportToCSV() {
+            const records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            
+            if (records.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+            
+            // CSV头部
+            let csvContent = '时间戳,记录时间,总胎动次数,有效胎动次数,记录时长(分钟)\n';
+            
+            // 添加数据行
+            records.forEach(record => {
+                csvContent += `${record.timestamp},${record.date},${record.count},${record.validCount || 0},${Math.round(record.duration)}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `胎动记录_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+        }
+
+        function exportDailyStatsToCSV() {
+            const records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            
+            if (records.length === 0) {
+                alert('暂无数据可导出');
+                return;
+            }
+            
+            // 按天分组统计
+            const dailyStats = {};
+            records.forEach(record => {
+                const date = new Date(record.timestamp);
+                const dateKey = date.toLocaleDateString('zh-CN');
+                
+                if (!dailyStats[dateKey]) {
+                    dailyStats[dateKey] = {
+                        date: dateKey,
+                        totalMovements: 0,
+                        totalValidMovements: 0,
+                        sessionCount: 0,
+                        totalDuration: 0
+                    };
+                }
+                
+                dailyStats[dateKey].totalMovements += record.count;
+                dailyStats[dateKey].totalValidMovements += record.validCount || 0;
+                dailyStats[dateKey].sessionCount += 1;
+                dailyStats[dateKey].totalDuration += record.duration;
+            });
+            
+            // 转换为数组并按日期排序
+            const dailyStatsArray = Object.values(dailyStats).sort((a, b) => {
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            // CSV头部
+            let csvContent = '日期,总胎动次数,有效胎动次数,记录次数,总记录时长(分钟),平均有效胎动次数\n';
+            
+            // 添加数据行
+            dailyStatsArray.forEach(stat => {
+                const avgValidMovements = (stat.totalValidMovements / stat.sessionCount).toFixed(1);
+                csvContent += `${stat.date},${stat.totalMovements},${stat.totalValidMovements},${stat.sessionCount},${Math.round(stat.totalDuration)},${avgValidMovements}\n`;
+            });
+            
+            // 创建下载链接
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `胎动按天统计_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('按天统计CSV文件已导出！');
+        }
+
+        // 页面关闭前保存数据
+        window.addEventListener('beforeunload', function() {
+            if (isRecording && movementCount > 0) {
+                saveRecord();
+            }
+        });
+        
+        function importFromCSV() {
+            // 创建文件输入元素
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            input.style.display = 'none';
+            
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                if (!file.name.endsWith('.csv')) {
+                    alert('请选择CSV格式的文件！');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const csvContent = e.target.result;
+                        const lines = csvContent.split('\n').filter(line => line.trim());
+                        
+                        if (lines.length < 2) {
+                            alert('CSV文件格式不正确或没有数据！');
+                            return;
+                        }
+                        
+                        // 检查CSV头部格式
+                        const headers = lines[0].split(',').map(h => h.trim());
+                        if (headers.length < 5 || 
+                            !headers.includes('时间戳') || 
+                            !headers.includes('记录时间') || 
+                            !headers.includes('总胎动次数') || 
+                            !headers.includes('有效胎动次数') || 
+                            !headers.includes('记录时长(分钟)')) {
+                            alert('CSV文件格式不正确！请确保是胎动记录器导出的CSV文件。');
+                            return;
+                        }
+                        
+                        const newRecords = [];
+                        const existingRecords = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+                        const existingTimestamps = new Set(existingRecords.map(r => r.timestamp));
+                        
+                        let importedCount = 0;
+                        let skippedCount = 0;
+                        
+                        for (let i = 1; i < lines.length; i++) {
+                            const values = lines[i].split(',').map(v => v.trim());
+                            if (values.length < 5) continue;
+                            
+                            const record = {
+                                timestamp: parseInt(values[0]),
+                                date: values[1],
+                                count: parseInt(values[2]),
+                                validCount: parseInt(values[3]),
+                                duration: parseFloat(values[4])
+                            };
+                            
+                            // 验证数据完整性
+                            if (!record.timestamp || isNaN(record.timestamp) ||
+                                !record.count || isNaN(record.count) || record.count <= 0 ||
+                                !record.duration || isNaN(record.duration) || record.duration <= 0) {
+                                continue;
+                            }
+                            
+                            // 检查是否已存在（基于时间戳）
+                            if (existingTimestamps.has(record.timestamp)) {
+                                skippedCount++;
+                                continue;
+                            }
+                            
+                            newRecords.push(record);
+                            importedCount++;
+                        }
+                        
+                        if (importedCount === 0) {
+                            if (skippedCount > 0) {
+                                alert(`所有记录都已存在，无需导入！\n跳过重复记录：${skippedCount}条`);
+                            } else {
+                                alert('没有可导入的有效数据！');
+                            }
+                            return;
+                        }
+                        
+                        // 合并并保存记录
+                        const allRecords = [...existingRecords, ...newRecords];
+                        
+                        // 按时间戳排序
+                        allRecords.sort((a, b) => a.timestamp - b.timestamp);
+                        
+                        localStorage.setItem('fetalMovementRecords', JSON.stringify(allRecords));
+                        
+                        // 更新界面
+                        loadHistory();
+                        loadDailyStats();
+                        updateChart();
+                        
+                        let message = `成功导入 ${importedCount} 条记录！`;
+                        if (skippedCount > 0) {
+                            message += `\n跳过重复记录：${skippedCount}条`;
+                        }
+                        
+                        alert(message);
+                        
+                    } catch (error) {
+                        console.error('导入失败:', error);
+                        alert('导入失败：' + error.message);
+                    }
+                };
+                
+                reader.onerror = function() {
+                    alert('文件读取失败！');
+                };
+                
+                reader.readAsText(file, 'UTF-8');
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            document.body.removeChild(input);
+        }
+
+        // 添加主题切换功能
+        function toggleTheme() {
+            const pinkTheme = document.getElementById('pinkTheme');
+            const isPinkTheme = !pinkTheme.disabled;
+            
+            if (isPinkTheme) {
+                // 切换到默认主题
+                pinkTheme.disabled = true;
+                document.body.classList.remove('pink-theme');
+                console.log('切换到默认主题');
+            } else {
+                // 切换到粉嫩主题
+                pinkTheme.disabled = false;
+                document.body.classList.add('pink-theme');
+                console.log('切换到粉嫩主题');
+            }
+            
+            // 保存主题偏好到本地存储
+            localStorage.setItem('pinkThemeEnabled', !isPinkTheme);
+            
+            // 更新按钮文本
+            const themeButton = document.querySelector('button[onclick="toggleTheme()"]');
+            if (themeButton) {
+                themeButton.textContent = isPinkTheme ? '🎨 切换风格' : '💜 粉嫩模式';
+            }
+        }
+        
+        // 页面加载时恢复主题偏好
+        document.addEventListener('DOMContentLoaded', function() {
+            const pinkThemeEnabled = localStorage.getItem('pinkThemeEnabled') === 'true';
+            const pinkTheme = document.getElementById('pinkTheme');
+            
+            if (pinkThemeEnabled) {
+                pinkTheme.disabled = false;
+                document.body.classList.add('pink-theme');
+                
+                // 更新按钮文本
+                const themeButton = document.querySelector('button[onclick="toggleTheme()"]');
+                if (themeButton) {
+                    themeButton.textContent = '💜 粉嫩模式';
+                }
+            } else {
+                pinkTheme.disabled = true;
+                document.body.classList.remove('pink-theme');
+            }
+        });
+
+        function confirmDelete(timestamp, buttonElement) {
+            // 获取记录详情
+            let records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+            const recordToDelete = records.find(record => record.timestamp === timestamp);
+            
+            if (!recordToDelete) {
+                alert('未找到要删除的记录！');
+                return;
+            }
+            
+            // 创建简洁确认对话框
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.4);
+                display: flex; align-items: center; justify-content: center;
+                z-index: 1000;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                background: white; padding: 20px; border-radius: 8px;
+                box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+                text-align: center; width: 300px;
+            `;
+            
+            dialog.innerHTML = `
+                <div style="margin-bottom: 15px; color: #ff4757; font-weight: bold; font-size: 1.1em; white-space: nowrap;">删除记录？</div>
+                <div style="margin-bottom: 20px; font-size: 0.95em; color: #666; text-align: center;">
+                    ${recordToDelete.date} · ${recordToDelete.count}次 · ${Math.round(recordToDelete.duration)}分钟
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()" 
+                            style="padding: 6px 16px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 0.85em; width: 70px; white-space: nowrap; line-height: 1;">
+                        取消
+                    </button>
+                    <button onclick="deleteRecord(${timestamp})" 
+                           style="padding: 6px 16px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 0.85em; width: 70px; white-space: nowrap; line-height: 1;">
+                        删除
+                    </button>
+                </div>
+            `;
+            
+            modal.appendChild(dialog);
+            document.body.appendChild(modal);
+            
+            // 点击背景关闭
+            modal.onclick = e => e.target === modal && modal.remove();
+        }
+
+        function deleteRecord(timestamp) {
+            try {
+                let records = JSON.parse(localStorage.getItem('fetalMovementRecords') || '[]');
+                const originalLength = records.length;
+                
+                // 找到要删除的记录详情
+                const recordToDelete = records.find(record => record.timestamp === timestamp);
+                if (!recordToDelete) {
+                    alert('未找到要删除的记录！');
+                    return;
+                }
+                
+                // 过滤掉要删除的记录
+                records = records.filter(record => record.timestamp !== timestamp);
+                
+                if (records.length < originalLength) {
+                    localStorage.setItem('fetalMovementRecords', JSON.stringify(records));
+                    
+                    // 关闭确认对话框
+                    const modal = document.querySelector('div[style*="position: fixed"]');
+                    if (modal) modal.remove();
+                    
+                    // 重新加载历史记录和按天统计
+                    loadHistory();
+                    loadDailyStats();
+                    updateChart();
+                    
+                    // 显示简洁的删除成功提示（3秒后自动消失）
+                    const toast = document.createElement('div');
+                    toast.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        background: #ff4757;
+                        color: white;
+                        padding: 8px 16px;
+                        border-radius: 4px;
+                        font-size: 0.9em;
+                        z-index: 1001;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                        animation: fadeInOut 3s ease-in-out;
+                    `;
+                    toast.textContent = '✅ 记录已删除';
+                    document.body.appendChild(toast);
+                    
+                    // 3秒后移除提示
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.style.opacity = '0';
+                            setTimeout(() => toast.remove(), 300);
+                        }
+                    }, 2000);
+                    
+                } else {
+                    alert('未找到要删除的记录！');
+                }
+            } catch (error) {
+                console.error('删除记录时出错:', error);
+                alert('删除失败，请重试！');
+                
+                // 关闭确认对话框
+                const modal = document.querySelector('div[style*="position: fixed"]');
+                if (modal) modal.remove();
+            }
+        }
+    </script>
+</body>
+</html>
